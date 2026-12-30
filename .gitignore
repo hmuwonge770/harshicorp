@@ -1,0 +1,17 @@
+.DS_Store
+
+# Terraform working directories and state
+**/.terraform/
+*.tfstate
+*.tfstate.*
+
+# Terraform-generated files and local variable inputs
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+*.tfplan
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
