@@ -9,9 +9,11 @@ provider "aws" {
   skip_credentials_validation = true
   skip_metadata_api_check     = true
   skip_requesting_account_id  = true
+   s3_use_path_style           = true
 
   endpoints {
     ec2 = "http://localhost:4566"
+    s3  = "http://localhost:4566"
   }
 }
 # retireve the list of AZs in the current AWS region
@@ -149,6 +151,29 @@ resource "aws_instance" "web_server" {
 
 }
 
+resource "aws_s3_bucket" "my-new-s3-bucket" {
+  bucket = "my-new-tf-test-bucket-saava"
+
+  tags = {
+    Name = "My s3 Bucket"
+    Purpose = "Terraform Demo"
+  }
+}
+
+resource "aws_s3_bucket_ownership_controls" "my-new-s3-bucket" {
+  bucket = aws_s3_bucket.my-new-s3-bucket.id
+
+  rule {
+    object_ownership = "BucketOwnerPreferred"
+  }
+}
+
+resource "aws_s3_bucket_acl" "my-new-s3-bucket" {
+  bucket = aws_s3_bucket.my-new-s3-bucket.id
+  depends_on = [aws_s3_bucket_ownership_controls.my-new-s3-bucket]
+  acl    = "private"
+}
+
 resource "aws_security_group" "web_server_sg" {
   name        = "demo_web_server_sg"
   description = "Allow SSH, HTTP and HTTPS"
@@ -196,9 +221,3 @@ resource "aws_key_pair" "ec2_key" {
   public_key = file("~/.ssh/floci-ec2-key.pub")
 }
 
-# Create route tables for public and private subnets
-resource "aws_route_table" "public_route_table" {
-  vpc_id = aws_vpc.vpc
-  
-  
-}
